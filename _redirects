@@ -9,3 +9,26 @@
 /locations/skyline-estates /locations/westminster-80030/ 301
 /locations/country-club-village/ /locations/park-centre/ 301
 /locations/country-club-village /locations/park-centre/ 301
+# 301s for old URLs removed in the rebuild
+/mold-removal/ /services/ 301
+/mold-removal /services/ 301
+/mold-removal/mold-remediation-heights /services/ 301
+/mold-removal/mold-remediation-heights/ /services/ 301
+/mold-removal/mold-remediation /services/ 301
+/mold-removal/mold-remediation/ /services/ 301
+/mold-removal/mold-removal-heights/ /services/ 301
+/mold-removal/mold-removal-heights /services/ 301
+/services/drain-cleaning /services/ 301
+/services/drain-cleaning/ /services/ 301
+/services/gas-leak-detection-and-repair/ /services/ 301
+/services/gas-leak-detection-and-repair /services/ 301
+/services/water-meter-and-high-bill-leak-detection /services/ 301
+/services/water-meter-and-high-bill-leak-detection/ /services/ 301
+/water-damage/basement-flood-cleanup /services/ 301
+/water-damage/basement-flood-cleanup/ /services/ 301
+/water-damage /services/ 301
+/water-damage/ /services/ 301
+/water-damage/sewage-cleanup /services/ 301
+/water-damage/sewage-cleanup/ /services/ 301
+/water-damage/water-damage-repair/ /services/ 301
+/water-damage/water-damage-repair /services/ 301
