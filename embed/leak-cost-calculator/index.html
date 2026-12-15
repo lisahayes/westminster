@@ -52,26 +52,16 @@ function toggleTypeE(){
   document.getElementById("e-trickle-r").style.display=(t==="trickle")?"":"none";
 }
 function calcE(){
-  var t=document.getElementById("e-type").value;
-  var gpd=0;
-  if(t==="drip"){var d=parseFloat(document.getElementById("e-drips").value)||0;gpd=(d*60*24)/15140;}
-  else if(t==="toilet"){gpd=parseFloat(document.getElementById("e-toilet-gpd").value)||480;}
-  else if(t==="trickle"){gpd=(parseFloat(document.getElementById("e-gph").value)||0)*24;}
-  var gpm=gpd*30.44;var gpy=gpd*365;
-  var base=5000;var tot=base+gpm;
-  var added=cW(tot)-cW(base);
-  var yearly=added*12;
-  var isW=document.querySelector("input[name=\"e-win\"]:checked");
-  var winter=isW?isW.value==="yes":false;
-  var sewerHtml="";
-  if(winter){var s=(gpm/1000)*9.90*12;sewerHtml="<div class=\"result-warning\">Winter sewer impact: about $"+s.toFixed(0)+" added over next 12 months.</div>";}
-  var r=document.getElementById("e-result");
-  r.style.display="block";
-  document.getElementById("e-main").innerHTML="$"+added.toFixed(2)+"/month";
-  document.getElementById("e-sub").innerHTML=Math.round(gpm).toLocaleString()+" gal/month | $"+yearly.toFixed(0)+"/year";
-  document.getElementById("e-extra").innerHTML=sewerHtml;
+  const e = id => document.getElementById(id), n = id => e(id).valueAsNumber;
+  const g = {drip:n('e-drips')*1440/15140,toilet:n('e-toilet-gpd'),trickle:n('e-gph')*24}[e('e-type').value];
+  const rate = n('e-rate');
+  e('e-result').style.display='block';e('e-main').textContent='';e('e-sub').textContent='';e('e-extra').textContent='';
+  if(!Number.isFinite(g)||g<=0||rate<0){e('e-main').textContent='Enter a positive flow and a valid rate.';return;}
+  const month=g*30.44;
+  e('e-main').textContent=Math.round(month).toLocaleString()+' gallons per month';
+  e('e-sub').textContent=Number.isFinite(rate)?'About $'+(month*rate/1000).toFixed(2)+' per month at the rate entered.':'No rate entered. Showing water volume only.';
+  e('e-extra').textContent='Assumes steady flow. Excludes fixed fees and sewer.';
 }
-function cW(g){var t1=4.20,t2=7.66,t3=9.58,m1=8000,m2=40000;if(g<=m1)return(g/1000)*t1;if(g<=m2)return(m1/1000)*t1+((g-m1)/1000)*t2;return(m1/1000)*t1+((m2-m1)/1000)*t2+((g-m2)/1000)*t3;}
 document.addEventListener("DOMContentLoaded",function(){document.getElementById("e-type").addEventListener("change",toggleTypeE);toggleTypeE();});
 </script>
 
@@ -87,10 +77,7 @@ document.addEventListener("DOMContentLoaded",function(){document.getElementById(
 </div>
 <div id="e-toilet-r" class="field-group" style="display:none"><label>Gallons/day</label><input type="number" id="e-toilet-gpd" value="480" min="1"></div>
 <div id="e-trickle-r" class="field-group" style="display:none"><label>Gallons/hour</label><input type="number" id="e-gph" value="1" step="0.1" min="0.1"></div>
-<div class="field-group">
-  <label>Is it Jan, Feb, or March? (winter sewer window)</label>
-  <div class="radio-group"><label><input type="radio" name="e-win" value="no" checked> No</label><label><input type="radio" name="e-win" value="yes"> Yes</label></div>
-</div>
+<div class="field-group"><label for="e-rate">Water rate per 1,000 gallons (optional)</label><input id="e-rate" type="number" min="0" step="0.01" placeholder="From your bill"></div>
 <button class="btn-calc" onclick="calcE()">Calculate Cost</button>
 <div class="result-box" id="e-result">
   <div class="result-metric" id="e-main"></div>
