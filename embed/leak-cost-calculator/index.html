@@ -1,89 +1,60 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="robots" content="noindex, follow">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Westminster Leak Cost Calculator</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--blue:#075985;--blue-dark:#054366;--stone:#f5f0eb;--charcoal:#1e293b;--slate:#475569;--muted:#64748b;--border:#d1c9bf;--white:#fff;--sans:'Source Sans Pro',system-ui,sans-serif;--radius:4px}
-body{font-family:var(--sans);color:var(--charcoal);background:transparent;padding:16px;font-size:15px}
-h2{font-size:1.05rem;font-weight:700;color:var(--blue);margin-bottom:14px}
-.field-group{margin-bottom:14px}
-.field-group label{display:block;font-size:.85rem;font-weight:600;color:var(--charcoal);margin-bottom:5px}
-.field-group input,.field-group select{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius);font-family:var(--sans);font-size:.95rem;color:var(--charcoal);background:var(--white)}
-.field-group input:focus,.field-group select:focus{outline:none;border-color:var(--blue)}
-.radio-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}
-.radio-group label{display:flex;align-items:center;gap:5px;font-size:.85rem;background:var(--white);border:1px solid var(--border);padding:6px 12px;border-radius:var(--radius);cursor:pointer}
-.btn-calc{background:var(--blue);color:#fff;font-family:var(--sans);font-size:.95rem;font-weight:700;padding:11px 24px;border:none;border-radius:var(--radius);cursor:pointer;width:100%;margin-top:6px}
-.btn-calc:hover{background:var(--blue-dark)}
-.result-box{background:#f0f7fe;border:2px solid var(--blue);border-radius:var(--radius);padding:16px;margin-top:14px;display:none}
-.result-metric{font-size:1.5rem;font-weight:700;color:var(--blue);margin-bottom:4px}
-.result-sub{font-size:.82rem;color:var(--slate);margin-bottom:10px}
-.result-note{background:var(--stone);border-left:3px solid var(--blue);padding:10px 12px;font-size:.82rem;color:var(--slate);margin-top:8px}
-.result-warning{background:#fef9f0;border-left:3px solid #f59e0b;padding:10px 12px;font-size:.82rem;color:#92400e;margin-top:8px}
-.cta-embed{display:block;background:var(--blue);color:#fff;font-weight:700;padding:11px;border-radius:var(--radius);text-align:center;margin-top:12px;font-size:.9rem;text-decoration:none}
-.cta-embed:hover{background:var(--blue-dark)}
-.powered{text-align:center;font-size:.75rem;color:var(--muted);margin-top:10px}
-.powered a{color:var(--blue)}
-.drip-btns{display:flex;gap:6px;margin-bottom:8px}
-.drip-btn{padding:6px 12px;border:1px solid var(--border);border-radius:var(--radius);background:var(--white);cursor:pointer;font-size:.82rem;font-weight:600}
-.drip-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
-
-.logo-img { display: block; height: 44px; width: auto; max-width: 220px; }
-.logo-img--white { display: none; }
-.logo-img--color { display: block; }
-.footer-logo { display: block; height: 40px; width: auto; margin-bottom: 14px; }
-</style>
-</head>
-<body>
-<script>
-function setDripE(val){
-  document.getElementById("e-drips").value=val;
-  document.querySelectorAll(".drip-btn").forEach(function(b){b.classList.toggle("active",parseInt(b.dataset.val)===val);});
-}
-function toggleTypeE(){
-  var t=document.getElementById("e-type").value;
-  document.getElementById("e-drip-r").style.display=(t==="drip")?"":"none";
-  document.getElementById("e-toilet-r").style.display=(t==="toilet")?"":"none";
-  document.getElementById("e-trickle-r").style.display=(t==="trickle")?"":"none";
-}
-function calcE(){
-  const e = id => document.getElementById(id), n = id => e(id).valueAsNumber;
-  const g = {drip:n('e-drips')*1440/15140,toilet:n('e-toilet-gpd'),trickle:n('e-gph')*24}[e('e-type').value];
-  const rate = n('e-rate');
-  e('e-result').style.display='block';e('e-main').textContent='';e('e-sub').textContent='';e('e-extra').textContent='';
-  if(!Number.isFinite(g)||g<=0||rate<0){e('e-main').textContent='Enter a positive flow and a valid rate.';return;}
-  const month=g*30.44;
-  e('e-main').textContent=Math.round(month).toLocaleString()+' gallons per month';
-  e('e-sub').textContent=Number.isFinite(rate)?'About $'+(month*rate/1000).toFixed(2)+' per month at the rate entered.':'No rate entered. Showing water volume only.';
-  e('e-extra').textContent='Assumes steady flow. Excludes fixed fees and sewer.';
-}
-document.addEventListener("DOMContentLoaded",function(){document.getElementById("e-type").addEventListener("change",toggleTypeE);toggleTypeE();});
-</script>
-
-<h2>Westminster Leak Cost Calculator</h2>
-<div class="field-group">
-  <label for="e-type">Leak type</label>
-  <select id="e-type"><option value="drip">Dripping faucet</option><option value="toilet">Running toilet</option><option value="trickle">Trickle/stream</option></select>
-</div>
-<div id="e-drip-r" class="field-group">
-  <label>Drips per minute</label>
-  <div class="drip-btns"><button class="drip-btn" data-val="10" onclick="setDripE(10)">Slow (10)</button><button class="drip-btn active" data-val="60" onclick="setDripE(60)">Steady (60)</button><button class="drip-btn" data-val="120" onclick="setDripE(120)">Fast (120)</button></div>
-  <input type="number" id="e-drips" value="60" min="1" max="500">
-</div>
-<div id="e-toilet-r" class="field-group" style="display:none"><label>Gallons/day</label><input type="number" id="e-toilet-gpd" value="480" min="1"></div>
-<div id="e-trickle-r" class="field-group" style="display:none"><label>Gallons/hour</label><input type="number" id="e-gph" value="1" step="0.1" min="0.1"></div>
-<div class="field-group"><label for="e-rate">Water rate per 1,000 gallons (optional)</label><input id="e-rate" type="number" min="0" step="0.01" placeholder="From your bill"></div>
-<button class="btn-calc" onclick="calcE()">Calculate Cost</button>
-<div class="result-box" id="e-result">
-  <div class="result-metric" id="e-main"></div>
-  <div class="result-sub" id="e-sub"></div>
-  <div id="e-extra"></div>
-  <a href="tel:+13035523896" class="cta-embed">Call (303) 552-3896</a>
-</div>
-<div class="powered">Powered by <a href="https://westminsterleakrepairpros.com" target="_blank">Westminster Leak Repair Pros</a></div>
-</body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, follow"><link rel="canonical" href="https://westminsterleakrepairpros.com/embed/leak-cost-calculator/"><link rel="stylesheet" href="/assets/wm-style-c10f7f2b6adc.css"><title>Westminster Water Loss Calculator Embed</title></head><body class="pu-embed"><main><section class="pu-interactive" id="tool"><h2>Estimate water lost from a measured sample</h2><p>Enter a measured volume and the time it took, then estimate daily and total loss. Optional cost uses the water rate you enter; wastewater, fixed fees and repairs are excluded.</p><form data-pu-tool="cost"><div class="pu-tool-fields"><label>Volume collected or metered<input name="volume" type="number" min="0" step="any" inputmode="decimal" required></label><label>Volume units<select name="measure" required><option value="gal">US gallons</option><option value="floz">US fluid ounces</option></select></label><label>Minutes measured<input name="minutes" type="number" min="0.01" step="any" inputmode="decimal" required></label><label>Hours of flow per day<input name="hours" type="number" min="0.01" max="24" step="any" inputmode="decimal" required></label><label>Days to estimate<input name="days" type="number" min="1" step="1" inputmode="decimal" required></label><label>Optional water rate, dollars per 1,000 US gallons<input name="rate" type="number" min="0" step="any" inputmode="decimal"></label></div><div class="pu-actions"><button class="pu-call" type="submit">Calculate water loss</button><button class="pu-secondary" type="reset">Clear</button></div><p class="pu-tool-result" role="status" aria-live="polite" hidden></p></form></section><script>(() => {
+  const form = document.querySelector('form[data-pu-tool]');
+  if (!form) return;
+  const result = form.querySelector('[role=status]');
+  const read = key => form.elements.namedItem(key);
+  const val = key => read(key).value;
+  const check = key => read(key).checked;
+  const number = key => Number(val(key));
+  const fmt = (x,n=2) => x.toLocaleString('en-US',{maximumFractionDigits:n});
+  const money = x => x.toLocaleString('en-US',{style:'currency',currency:'USD'});
+  const report = (heading, body) => {const strong=document.createElement('strong');strong.textContent=heading;result.replaceChildren(strong,document.createElement('br'),document.createTextNode(body));result.hidden=false;};
+  const ensure = (x,min,max=1e9) => Number.isFinite(x) && x >= min && x <= max;
+  const rateFor = gal => !val('rate') ? '' : ` At the entered rate, that volume would cost ${money(gal*number('rate')/1000)} for water only.`;
+  form.addEventListener('reset',()=>{result.hidden=true; result.replaceChildren();});
+  form.addEventListener('input',()=>{if(!result.hidden){result.hidden=true;result.replaceChildren();}});
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    const mode=form.dataset.puTool;
+    if ((mode==='meter'||mode==='cost') && val('rate') && !ensure(number('rate'),0,10000)) {report('Check the rate.','Enter a nonnegative water rate per 1,000 US gallons from the relevant provider.');return;}
+    if (mode==='meter') {
+      const first=number('first'), second=number('second'), hours=number('hours');
+      if(!ensure(first,0)||!ensure(second,0)||!ensure(hours,.01,8760)||second<first){report('Check the readings.','Use both readings from the same meter, in time order, and enter a positive time interval.');return;}
+      const total=(second-first)*(val('units')==='ft3'?7.4805:1);
+      if(total===0){report('No measured change.','No measurable water passed during the entered interval. This does not rule out an intermittent leak.');return;}
+      report(`${fmt(total/hours,3)} US gallons per hour on average`,`${fmt(total,3)} US gallons were measured over ${fmt(hours)} hours. That does not identify which part of the system used the water.`+rateFor(total));
+    }
+    if (mode==='cost') {
+      const volume=number('volume'), minutes=number('minutes'), hours=number('hours'), days=number('days');
+      if(!ensure(volume,0,1000000)||!ensure(minutes,.01,10080)||!ensure(hours,.01,24)||!ensure(days,1,36500)||!Number.isInteger(days)) {report('Check the measurement.','Enter a nonnegative volume, a positive measurement time, up to 24 hours per day, and a whole number of days.');return;}
+      const each=val('measure')==='floz'?volume/128:volume;
+      const hourly=each*60/minutes; const daily=hourly*hours;const total=daily*days;
+      report(`${fmt(total,3)} US gallons over ${fmt(days,0)} ${days===1?'day':'days'}`, `${fmt(daily,3)} US gallons per day if flow continues for the entered hours. This assumes the measured flow stays the same.`+rateFor(total));
+    }
+    if (mode==='spa') {
+      const pool=number('pool'), bucket=number('bucket'), hours=number('hours');
+      if (check('interrupted')) {report('Repeat the test.','An interruption makes this comparison unreliable. Start again during a controlled window.');return;}
+      if (!ensure(pool,0,1000)||!ensure(bucket,0,1000)||!ensure(hours,.01,168)) {report('Check the sample.','Use positive elapsed time of up to one week and nonnegative drops measured in the same unit.');return;}
+      const delta=pool-bucket, unit=val('units')==='in'?'inches':'millimeters';
+      if (delta<=0) {report('The spa did not fall farther than the reference.','This comparison does not show extra water loss in the entered window. It does not rule out intermittently leaking equipment.');return;}
+      report(`Spa fell ${fmt(delta,3)} ${unit} farther.`,`That is over ${fmt(hours)} hours. Compare the difference with the precision of your marks. A repeatable difference may support a leak check, but the spa and reference may evaporate at different rates. This does not locate the source.`);
+    }
+    if (mode==='slab') {
+      const data=[['meter','meter movement'],['sound','running-water sound'],['warm','unexpected floor warmth'],['wet','damp or spreading area'],['use','timing after fixture use'],['weather','timing after rain or snowmelt']];
+      const observations=data.filter(a=>check(a[0])).map(a=>a[1]);
+      if(!observations.length){report('No observations selected.','That does not rule out a leak. Record what changed, where you noticed it and when.');return;}
+      const next=check('use')||check('weather')?' Tell the provider which use or weather event came first to help choose the right test.':' Note the affected room and when the signs repeat.';
+      report(`${observations.length} observation${observations.length>1?'s':''} to share.`,observations.join('; ')+'.'+next+' The list does not locate a leak or tell you where to open a surface.');
+    }
+    if (mode==='freeze') {
+      const temp=number('temp'), place=val('place');
+      if(!ensure(temp,-100,150)){report('Check the forecast entry.','Enter a forecast low within the displayed Fahrenheit range.');return;}
+      if(check('lost')){report('An affected faucet lost normal flow.','Ask a qualified provider about the affected pipe. Do not use a flame or approach water near electrical equipment. The forecast cannot tell whether the pipe is already frozen.');return;}
+      if(temp<=32&&(place==='edge'||place==='unheated'||place==='outside'||check('heat'))){report('Cold forecast and an exposure factor noted.','Keep heat reliable if safe, review the exposed route and ask a provider about protection for that pipe. The actual pipe temperature is unknown.');return;}
+      if(place==='unknown'||check('heat')){report('Important conditions are unknown.','The forecast alone does not settle the question. Check pipe location and whether the affected space will stay heated.');return;}
+      report('Review the exposed part of the system.',`Forecast low entered: ${fmt(temp,1)} °F. Even an indoor air forecast or thermostat does not tell you the temperature of a specific pipe.`);
+    }
+  });
+})();
+</script></main></body></html>
